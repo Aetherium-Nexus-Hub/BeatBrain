@@ -1,0 +1,8 @@
+{
+  "name": "BeatBrain DAW",
+  "description": "An AI-powered Digital Audio Workstation where Gemini helps you compose, arrange, and produce music.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}

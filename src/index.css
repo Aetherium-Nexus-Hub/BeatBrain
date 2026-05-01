@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* DAW Specific Colors */
+  --color-daw-bg: #09090b;
+  --color-daw-track: #18181b;
+  --color-daw-border: #27272a;
+  --color-daw-accent: #6366f1;
+  --color-daw-active: #a5b4fc;
+  --color-daw-muted: #3f3f46;
+}
+
+@layer base {
+  body {
+    @apply bg-daw-bg text-zinc-100 antialiased;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-daw-bg;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-zinc-800 rounded-full border-2 border-daw-bg;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-zinc-700;
+}
