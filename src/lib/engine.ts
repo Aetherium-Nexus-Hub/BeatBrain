@@ -24,7 +24,7 @@ export interface Track {
 
 class ToneEngine {
   private static instance: ToneEngine;
-  private tracks: Map<string, Track> = new Map();
+  public tracks: Map<string, Track> = new Map();
   private initialized = false;
 
   private constructor() {}
@@ -73,7 +73,7 @@ class ToneEngine {
     return track;
   }
 
-  addClipToTrack(trackId: string, notes: Clip['notes']): Clip {
+  addClipToTrack(trackId: string, notes: Clip['notes'], startTime?: number): Clip {
     const track = this.tracks.get(trackId);
     if (!track) throw new Error('Track not found');
 
@@ -81,7 +81,7 @@ class ToneEngine {
     const clip: Clip = {
       id: clipId,
       trackId,
-      startTime: Tone.Transport.seconds,
+      startTime: startTime ?? Tone.Transport.seconds,
       duration: 4, // default 1 bar
       notes
     };
@@ -94,6 +94,55 @@ class ToneEngine {
     clip.part.start(clip.startTime);
     track.clips.push(clip);
     return clip;
+  }
+
+  removeClip(trackId: string, clipId: string) {
+    const track = this.tracks.get(trackId);
+    if (!track) return;
+    const clipIndex = track.clips.findIndex(c => c.id === clipId);
+    if (clipIndex !== -1) {
+      const clip = track.clips[clipIndex];
+      if (clip.part) {
+        clip.part.dispose();
+      }
+      track.clips.splice(clipIndex, 1);
+    }
+  }
+
+  reset() {
+    this.tracks.forEach(track => {
+      track.clips.forEach(clip => {
+        if (clip.part) clip.part.dispose();
+      });
+      track.instrument.dispose();
+      track.volume.dispose();
+      track.panner.dispose();
+      track.eq.dispose();
+    });
+    this.tracks.clear();
+    Tone.Transport.stop();
+    Tone.Transport.seconds = 0;
+  }
+
+  clearAllClips() {
+    this.tracks.forEach(track => {
+      track.clips.forEach(clip => {
+        if (clip.part) clip.part.dispose();
+      });
+      track.clips = [];
+    });
+  }
+
+  updateClipTime(trackId: string, clipId: string, newStartTime: number) {
+    const track = this.tracks.get(trackId);
+    if (!track) return;
+    const clip = track.clips.find(c => c.id === clipId);
+    if (clip) {
+      clip.startTime = newStartTime;
+      if (clip.part) {
+        clip.part.start(newStartTime);
+      }
+    }
   }
 
   play() {
